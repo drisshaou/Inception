@@ -1,0 +1,84 @@
+services:
+  redis:
+    image: redis
+    build:
+      context: ./requirements/bonus
+    container_name: redis
+    env_file: .env
+    volumes:
+      - redis_volume:/etc/redis
+    restart: always
+    networks:
+      - network
+
+  mariadb:
+    image: mariadb
+    build:
+      context: ./requirements/mariadb
+    container_name: mariadb
+    env_file: .env
+    volumes:
+      - mariadb_volume:/var/lib/mysql
+    restart: always
+    networks:
+      - network
+
+  wordpress:
+    image: wordpress
+    build:
+      context: ./requirements/wordpress
+    container_name: wordpress
+    env_file: .env
+    volumes:
+      - html_volume:/var/www/html
+    depends_on:
+      - mariadb
+      # - redis
+    restart: always
+    networks:
+      - network
+
+  nginx:
+    image: nginx
+    build:
+      context: ./requirements/nginx
+    container_name: nginx
+    env_file: .env
+    volumes:
+      - html_volume:/var/www/html
+    depends_on:
+      - wordpress
+    ports:
+      - 443:443
+      - 80:80
+    restart: always
+    networks:
+      - network
+
+volumes:
+  html_volume:
+    external: false
+    driver: local
+    driver_opts:
+      type: 'ext4'
+      o: 'bind,rw'
+      device: '/home/${LOGIN}/data/html'
+  mariadb_volume:
+    external: false
+    driver: local
+    driver_opts:
+      type: 'ext4'
+      o: 'bind,rw'
+      device: '/home/${LOGIN}/data/mariadb'
+  redis_volume:
+    external: false
+    driver: local
+    driver_opts:
+      type: 'ext4'
+      o: 'bind,rw'
+      device: '/home/${LOGIN}/data/redis'
+
+networks:
+  network:
+    driver: bridge
+    # external: false

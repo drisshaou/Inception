@@ -1,0 +1,99 @@
+MAKEFLAGS += --no-print-directory
+
+ENV_FILE = srcs/.env
+
+ifneq (,$(shell test -f ${ENV_FILE} && echo OK))
+include ${ENV_FILE}
+export $(shell sed -n 's/^\([^#=]\+\)=.*/\1/p' ${ENV_FILE})
+else
+$(error 🚨 ${ENV_FILE} not found.)
+endif
+
+all: build up
+
+bonus:
+	@if docker ps --format '{{.Names}}' | grep -q '^nginx$$' \
+			&& docker ps --format '{{.Names}}' | grep -q '^wordpress$$' \
+			&& docker ps --format '{{.Names}}' | grep -q '^mariadb$$'; then \
+		sed -i 's|^USE_REDIS=.*|USE_REDIS=true|' srcs/.env; \
+		USE_REDIS=true; \
+		mkdir -p /home/${LOGIN}/data/redis; \
+		docker compose -f ${COMPOSE_FILE_PATH} build redis; \
+		docker compose -f ${COMPOSE_FILE_PATH} up -d redis; \
+		$(MAKE) enable-redis; \
+	else \
+		echo "Mandatory not found, need make before."; \
+	fi
+
+enable-redis:
+	@i=0;
+	@until docker exec wordpress wp core is-installed --path=/var/www/html --allow-root >/dev/null 2>&1 || [ $$i -ge 30 ]; do \
+		sleep 2; i=$$((i+1)); \
+	done
+	@if docker ps --format '{{.Names}}' | grep -q '^wordpress$$' && \
+			docker ps --format '{{.Names}}' | grep -q '^redis$$'; then \
+		if ! docker exec wordpress wp plugin is-active redis-cache --path=/var/www/html --allow-root; then \
+			docker exec wordpress wp plugin activate redis-cache --path=/var/www/html --allow-root; \
+			docker exec wordpress wp redis enable --path=/var/www/html --allow-root; \
+		fi \
+	fi
+
+config:
+    # Validate and view final docker-compose config
+	@docker compose -f ${COMPOSE_FILE_PATH} config
+
+build:
+    # Create main data folder if it doesn't exist
+	@mkdir -p /home/${LOGIN}/data
+    # Create html folder
+	@mkdir -p /home/${LOGIN}/data/html
+    # Create mariadb volume folder
+	@mkdir -p /home/${LOGIN}/data/mariadb
+    # Build nginx mariadb wordpress
+	@docker compose -f ${COMPOSE_FILE_PATH} build nginx mariadb wordpress
+
+up:
+    # Start redis container in detached mode (--build prevent pull)
+	@if [ "${USE_REDIS}" = "true" ]; then \
+		docker compose -f ${COMPOSE_FILE_PATH} up --build -d redis; \
+	fi
+    # Start others containers in detached mode
+	@docker compose -f ${COMPOSE_FILE_PATH} up -d --build mariadb wordpress nginx
+    # Map nginx container IP to ${LOGIN}.42.fr in /etc/hosts
+	@if docker ps -a --format '{{.Names}}' | grep -q '^nginx$$'; then \
+		sudo sed -i '\|^1.*.42.fr$$|d' /etc/hosts; \
+		( ( docker inspect --format='{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' nginx | xargs echo -n ) && ( echo "	${LOGIN}.42.fr" ) ) | sudo tee -a /etc/hosts > /dev/null; \
+	fi
+    # Remove dangling images
+	@docker image prune -af
+
+down:
+    # Stop and remove containers, network
+	@docker compose -f ${COMPOSE_FILE_PATH} down
+    # Clean host mapping for ${LOGIN}.42.fr
+	@sudo sed -i '\|^1.*.42.fr$$|d' /etc/hosts
+
+start:
+    # Start existing stopped containers
+	@docker compose -f ${COMPOSE_FILE_PATH} start
+
+stop:
+    # Stop running containers without removing them
+	@docker compose -f ${COMPOSE_FILE_PATH} stop
+
+clean: down
+
+fclean:
+    # Remove containers, volumes, and images
+	@docker compose -f ${COMPOSE_FILE_PATH} down --volumes --rmi all
+    # Force system-wide cleanup (dangling images, containers, volumes)
+	@docker system prune --all --force --volumes
+    # Remove all local data folders
+	@sudo rm -rf /home/${LOGIN}/data
+    # Restore .env variable
+	@sed -i 's|^USE_REDIS=.*|USE_REDIS=false|' srcs/.env
+	@USE_REDIS=false
+
+re: fclean all
+
+.PHONY: all bonus config build up down start stop clean fclean re
