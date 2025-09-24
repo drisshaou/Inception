@@ -42,7 +42,7 @@ __wordpress_config()
         # Install WordPress with the specified site URL, title, and admin credentials
         wp core install \
         --url="https://${LOGIN}.42.fr" \
-        --title="Inception procject" \
+        --title="Inception project" \
         --admin_user=${WORDPRESS_ADMIN} \
         --admin_password=${WORDPRESS_ADMIN_PASSWORD} \
         --admin_email=${WORDPRESS_ADMIN_EMAIL} \

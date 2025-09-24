@@ -34,15 +34,15 @@ RUN		sed -i 's|listen = /run/php/php7.4-fpm.sock|listen = 9000|g' \
 # Create diretory for php7.4-fpm.pid
 RUN		mkdir -p /run/php
 
-# Add scripts directory into tmp
-ADD		./scripts /tmp/scripts
+# Add tools directory into tmp
+ADD		./tools /tmp/tools
 
 # Give execution permission to file
-RUN		chmod +x /tmp/scripts/set_wordpress.sh
+RUN		chmod +x /tmp/tools/set_wordpress.sh
 
 # Expose php-fpm port
 EXPOSE	9000
 
-ENTRYPOINT ["/tmp/scripts/set_wordpress.sh"]
+ENTRYPOINT ["/tmp/tools/set_wordpress.sh"]
 
 CMD ["/usr/sbin/php-fpm7.4", "-F", "-R"]

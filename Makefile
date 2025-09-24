@@ -15,8 +15,14 @@ bonus:
 	@if docker ps --format '{{.Names}}' | grep -q '^nginx$$' \
 			&& docker ps --format '{{.Names}}' | grep -q '^wordpress$$' \
 			&& docker ps --format '{{.Names}}' | grep -q '^mariadb$$'; then \
+		sed -i 's|^USE_ADMINER=.*|USE_ADMINER=true|' srcs/.env; \
+		docker compose -f ${COMPOSE_FILE_PATH} build adminer; \
+		docker compose -f ${COMPOSE_FILE_PATH} up -d adminer; \
+		sed -i 's|^USE_PORTAINER=.*|USE_PORTAINER=true|' srcs/.env; \
+		mkdir -p /home/${LOGIN}/data/portainer; \
+		docker compose -f ${COMPOSE_FILE_PATH} build portainer; \
+		docker compose -f ${COMPOSE_FILE_PATH} up -d portainer; \
 		sed -i 's|^USE_REDIS=.*|USE_REDIS=true|' srcs/.env; \
-		USE_REDIS=true; \
 		mkdir -p /home/${LOGIN}/data/redis; \
 		docker compose -f ${COMPOSE_FILE_PATH} build redis; \
 		docker compose -f ${COMPOSE_FILE_PATH} up -d redis; \
@@ -53,6 +59,14 @@ build:
 	@docker compose -f ${COMPOSE_FILE_PATH} build nginx mariadb wordpress
 
 up:
+    # Start adminer container in detached mode
+	@if [ "${USE_ADMINER}" = "true" ]; then \
+		docker compose -f ${COMPOSE_FILE_PATH} up --build -d adminer; \
+	fi
+    # Start portainer container in detached mode
+	@if [ "${USE_PORTAINER}" = "true" ]; then \
+		docker compose -f ${COMPOSE_FILE_PATH} up --build -d portainer; \
+	fi
     # Start redis container in detached mode (--build prevent pull)
 	@if [ "${USE_REDIS}" = "true" ]; then \
 		docker compose -f ${COMPOSE_FILE_PATH} up --build -d redis; \
@@ -92,8 +106,11 @@ fclean:
 	@sudo rm -rf /home/${LOGIN}/data
     # Restore .env variable
 	@sed -i 's|^USE_REDIS=.*|USE_REDIS=false|' srcs/.env
-	@USE_REDIS=false
+	@sed -i 's|^USE_PORTAINER=.*|USE_PORTAINER=false|' srcs/.env
+	@sed -i 's|^USE_ADMINER=.*|USE_ADMINER=false|' srcs/.env
 
-re: fclean all
+re:
+	$(MAKE) fclean
+	$(MAKE) all
 
 .PHONY: all bonus config build up down start stop clean fclean re

@@ -1,8 +1,37 @@
 services:
+
+  adminer:
+    image: adminer
+    build:
+      context: ./requirements/bonus/adminer
+    container_name: adminer
+    # env_file: .env
+    # volumes:
+    #   - html_volume:/var/www/html
+    # depends_on:
+    #   - wordpress
+    ports:
+      - 8081:8081
+    restart: always
+    networks:
+      - network
+
+  portainer:
+    image: portainer
+    build:
+      context: ./requirements/bonus/portainer
+    container_name: portainer
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_volume:/data
+    ports:
+      - 9443:9443
+    restart: always
+
   redis:
     image: redis
     build:
-      context: ./requirements/bonus
+      context: ./requirements/bonus/redis
     container_name: redis
     env_file: .env
     volumes:
@@ -70,6 +99,13 @@ volumes:
       type: 'ext4'
       o: 'bind,rw'
       device: '/home/${LOGIN}/data/mariadb'
+  portainer_volume:
+    external: false
+    driver: local
+    driver_opts:
+      type: 'ext4'
+      o: 'bind,rw'
+      device: '/home/${LOGIN}/data/portainer'
   redis_volume:
     external: false
     driver: local
@@ -77,7 +113,6 @@ volumes:
       type: 'ext4'
       o: 'bind,rw'
       device: '/home/${LOGIN}/data/redis'
-
 networks:
   network:
     driver: bridge

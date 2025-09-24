@@ -12,11 +12,11 @@ RUN		apt-get update \
 		&& apt-get clean \
 		&& rm -rf /var/lib/apt/lists/*
 
-# Add scripts directory into tmp
-ADD		./scripts /tmp/scripts
+# Add tools directory into tmp
+ADD		./tools /tmp/tools
 
 # Give execution permission to file
-RUN		chmod +x /tmp/scripts/set_redis.sh
+RUN		chmod +x /tmp/tools/set_redis.sh
 
 # Create and change owner of directory
 RUN		mkdir -p /var/lib/redis && chown redis:redis /var/lib/redis
@@ -24,6 +24,6 @@ RUN		mkdir -p /var/lib/redis && chown redis:redis /var/lib/redis
 # Expose redis port
 EXPOSE 	6379
 
-ENTRYPOINT ["/tmp/scripts/set_redis.sh"]
+ENTRYPOINT ["/tmp/tools/set_redis.sh"]
 
 CMD ["redis-server", "/etc/redis/redis.conf"]

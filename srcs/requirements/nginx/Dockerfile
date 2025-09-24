@@ -18,21 +18,18 @@ RUN		apt-get update \
 COPY	./conf /etc/nginx/sites-available/
 
 # Add script directory into tmp
-ADD		./scripts /tmp/scripts
+ADD		./tools /tmp/tools
 
 # Give execution permission to file
-RUN		chmod +x /tmp/scripts/set_nginx.sh
+RUN		chmod +x /tmp/tools/set_nginx.sh
 
 # Remove and make a new nginx directives symbolic link, rename index.nginx-debian.html to index.html
 RUN		rm /etc/nginx/sites-enabled/default \
 		&& ln -fs /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 
-# # Expose http port
-# EXPOSE	80
-
 # Expose https port
 EXPOSE	443
 
-ENTRYPOINT ["/tmp/scripts/set_nginx.sh"]
+ENTRYPOINT ["/tmp/tools/set_nginx.sh"]
 
 CMD ["nginx", "-g", "daemon off;"]
