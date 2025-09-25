@@ -32,6 +32,8 @@ Options utiles :
 
 -p host:container → mappe un port
 Exemple : docker run -d -p 8080:80 nginx
+Exemple : docker run -it --rm -e FTP_USER=ftp42 -e FTP_PASSWORD=ftp42! ftp:latest /bin/sh
+
 
 docker ps
 → Liste les conteneurs en cours d’exécution.

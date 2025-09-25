@@ -1,15 +1,27 @@
 services:
 
+  ftp:
+    image: ftp
+    build:
+      context: ./requirements/bonus/ftp
+    container_name: ftp
+    env_file: .env
+    volumes:
+      - html_volume:/var/www/html
+    # depends_on:
+    #   - wordpress
+    ports:
+      - 21:21
+      - 30000-30009:30000-30009
+    restart: always
+    networks:
+      - network
+
   adminer:
     image: adminer
     build:
       context: ./requirements/bonus/adminer
     container_name: adminer
-    # env_file: .env
-    # volumes:
-    #   - html_volume:/var/www/html
-    # depends_on:
-    #   - wordpress
     ports:
       - 8081:8081
     restart: always
