@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon CV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-900">
+
+  <!-- Navbar -->
+  <header class="bg-gray-900 text-white sticky top-0 z-50">
+    <nav class="container mx-auto flex justify-between items-center p-4">
+      <a href="index.html" class="text-2xl font-bold">MonPortfolio</a>
+      <ul class="hidden md:flex space-x-6">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="cv.html" class="text-orange-400">CV</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <button class="md:hidden text-2xl" id="menu-btn">☰</button>
+    </nav>
+    <ul id="mobile-menu" class="flex flex-col space-y-4 bg-gray-800 p-0 md:hidden max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="cv.html" class="text-orange-400">CV</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </header>
+
+  <!-- Contenu -->
+  <section class="w-2/3 mx-auto py-10 px-4">
+    <div class="flex justify-between items-center mb-8 flex-col md:flex-row text-center md:text-left">
+      <!-- Infos personnelles -->
+      <div>
+        <h1 class="text-4xl text-left font-bold">Haouhaou Driss</h1>
+        <p class="text-lg text-gray-700">Étudiant en informatique – École 42 Paris</p>
+
+        <div class="mt-2 space-y-2 text-left">
+          <ul class="text-left">
+            <li>
+              <!-- <img src="img/svg/map-marker-alt.svg" alt="Adresse" class="w-5 h-5 mr-2">10 place Marc Sangnier -->
+              <div class="flex items-center">
+                <img src="img/svg/map-marker-alt.svg" alt="Date de naissance" class="w-5 h-5 mr-2">
+                <span>10 place Marc Sangnier</span>
+              </div>
+            </li>
+            <li class="ml-7">93270 Sevran</li>
+            <li class="ml-7">France</li>
+          </ul>
+        </div>
+
+        <div class="mt-2 space-y-2 text-left">
+          <div class="flex items-center">
+            <img src="img/svg/calendar-alt.svg" alt="Date de naissance" class="w-5 h-5 mr-2">
+            <span>Né le 04/03/1978</span>
+          </div>
+
+          <div class="flex items-center">
+            <img src="img/svg/car.svg" alt="Permis B" class="w-5 h-5 mr-2">
+            <span>Permis B</span>
+          </div>
+
+          <div class="flex items-center">
+            <img src="img/svg/envelope.svg" alt="Email" class="w-5 h-5 mr-2">
+            <a href="mailto:haouhaou.driss@gmail.com" class="hover:underline">
+              haouhaou.driss@gmail.com
+            </a>
+          </div>
+
+          <div class="flex items-center">
+            <img src="img/svg/mobile-phone.svg" alt="Téléphone" class="w-5 h-5 mr-2">
+            <span>+33 6 79 48 57 89</span>
+          </div>
+        </div>
+
+        <!-- Liens réseaux sociaux -->
+        <div class="flex space-x-4 mt-3 justify-center md:justify-start">
+          <a href="https://github.com/drhaouha" target="_blank" class="text-gray-600 hover:text-orange-500">GitHub</a>
+          <a href="https://linkedin.com/in/drhaouha" target="_blank" class="text-gray-600 hover:text-orange-500">LinkedIn</a>
+          <a href="https://twitter.com/drhaouha" target="_blank" class="text-gray-600 hover:text-orange-500">Twitter</a>
+        </div>
+      </div>
+
+      <!-- Photo -->
+      <img src="img/photo.jpg" alt="Photo de profil"
+          class="w-32 h-32 object-cover rounded-full shadow-lg border-2 border-orange-500 mt-6 md:mt-0">
+    </div>
+
+    <!-- Compétences -->
+    <h2 class="text-2xl font-semibold mt-12 border-b-2 border-orange-500 inline-block pb-1">Compétences</h2>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">
+      <span class="bg-white p-3 rounded shadow text-center">C / C++98</span>
+      <span class="bg-white p-3 rounded shadow text-center">Python</span>
+      <span class="bg-white p-3 rounded shadow text-center">Linux / Bash</span>
+      <span class="bg-white p-3 rounded shadow text-center">Docker / Kubernetes</span>
+      <span class="bg-white p-3 rounded shadow text-center">Terraform / CI/CD</span>
+      <span class="bg-white p-3 rounded shadow text-center">Git / GitHub / GitLab</span>
+      <span class="bg-white p-3 rounded shadow text-center">Node.js / TypeScript</span>
+      <span class="bg-white p-3 rounded shadow text-center">MySQL / PostgreSQL</span>
+      <span class="bg-white p-3 rounded shadow text-center">Réseaux / Protocoles</span>
+    </div>
+
+    <!-- Expériences -->
+    <h2 class="text-2xl font-semibold mt-8 border-b-2 border-orange-500 inline-block pb-1">Expériences</h2>
+    <div class="space-y-6 mt-4">
+
+      <div class="bg-white p-5 rounded-lg shadow hover:shadow-lg transition">
+        <h3 class="text-xl font-bold">Google – Software Engineer Intern</h3>
+        <p class="text-sm text-gray-500">San Francisco · 2024</p>
+        <ul class="list-disc pl-6 mt-2 text-gray-700">
+          <li>Optimisation d’outils backend pour Google Cloud (C++ et Python).</li>
+          <li>Mise en place de conteneurs Docker pour le déploiement interne.</li>
+          <li>Contribution à des projets open source liés au cloud et à la sécurité.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-5 rounded-lg shadow hover:shadow-lg transition">
+        <h3 class="text-xl font-bold">Microsoft – Software Engineer Intern</h3>
+        <p class="text-sm text-gray-500">Seattle · 2023</p>
+        <ul class="list-disc pl-6 mt-2 text-gray-700">
+          <li>Participation au développement d’extensions pour Visual Studio Code.</li>
+          <li>Création d’outils internes en Node.js et TypeScript.</li>
+          <li>Travail sur l’intégration Git/GitHub pour améliorer la productivité.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-5 rounded-lg shadow hover:shadow-lg transition">
+        <h3 class="text-xl font-bold">Amazon – DevOps Engineer Intern</h3>
+        <p class="text-sm text-gray-500">Luxembourg · 2022</p>
+        <ul class="list-disc pl-6 mt-2 text-gray-700">
+          <li>Automatisation des déploiements avec Docker, Kubernetes et Terraform.</li>
+          <li>Monitoring des microservices AWS avec Prometheus et Grafana.</li>
+          <li>Contribution à la mise en place de pipelines CI/CD (GitLab CI).</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-5 rounded-lg shadow hover:shadow-lg transition">
+        <h3 class="text-xl font-bold">École 42 – Student Projects</h3>
+        <p class="text-sm text-gray-500">Paris · 2021 – 2025</p>
+        <ul class="list-disc pl-6 mt-2 text-gray-700">
+          <li><strong>Minishell :</strong> création d’un interpréteur de commandes en C.</li>
+          <li><strong>Webserv :</strong> implémentation d’un serveur HTTP en C++98.</li>
+          <li><strong>IRCserv :</strong> serveur IRC complet avec gestion des sockets.</li>
+          <li><strong>Inception :</strong> orchestration de services Docker (Nginx, MariaDB, WordPress).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Formation -->
+    <h2 class="text-2xl font-semibold mt-12 border-b-2 border-orange-500 inline-block pb-1">Formation</h2>
+    <div class="bg-white p-5 rounded-lg shadow mt-4">
+      <h3 class="text-xl font-bold">École 42 – Paris</h3>
+      <p class="text-sm text-gray-500">2021 – 2025</p>
+      <p class="mt-2 text-gray-700">
+        Cursus intensif en informatique basé sur le peer-learning.  
+        Projets réalisés : algorithmie, systèmes Unix, programmation réseau, DevOps.  
+        Validation finale prévue avec le projet <strong>Transcendance</strong> en 2025.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-white sticky top-0 z-50 text-center py-4">
+    © 2025 - Mon Portfolio | Tous droits réservés
+  </footer>
+
+  <script src="./js/script.js"></script>
+</body>
+</html>

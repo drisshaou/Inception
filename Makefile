@@ -11,6 +11,9 @@ endif
 
 all: build up
 
+# 		sed -i 's|^USE_FTP=.*|USE_FTP=true|' srcs/.env; \
+# 		docker compose -f ${COMPOSE_FILE_PATH} build ftp; \
+# 		docker compose -f ${COMPOSE_FILE_PATH} up -d ftp; \
 # 		sed -i 's|^USE_ADMINER=.*|USE_ADMINER=true|' srcs/.env; \
 # 		docker compose -f ${COMPOSE_FILE_PATH} build adminer; \
 # 		docker compose -f ${COMPOSE_FILE_PATH} up -d adminer; \
@@ -24,13 +27,22 @@ all: build up
 # 		docker compose -f ${COMPOSE_FILE_PATH} up -d redis; \
 # 		$(MAKE) enable-redis; \
 
+# 		mkdir -p /home/${LOGIN}/data/static_site; \
+
+# 		sed -i 's|^USE_STATIC_SITE=.*|USE_STATIC_SITE=true|' srcs/.env; \
+# 		docker compose -f ${COMPOSE_FILE_PATH} build static_site; \
+# 		docker compose -f ${COMPOSE_FILE_PATH} up -d static_site; \
+
 bonus:
 	@if docker ps --format '{{.Names}}' | grep -q '^nginx$$' \
 			&& docker ps --format '{{.Names}}' | grep -q '^wordpress$$' \
 			&& docker ps --format '{{.Names}}' | grep -q '^mariadb$$'; then \
-		sed -i 's|^USE_FTP=.*|USE_FTP=true|' srcs/.env; \
-		docker compose -f ${COMPOSE_FILE_PATH} build ftp; \
-		docker compose -f ${COMPOSE_FILE_PATH} up -d ftp; \
+		sed -i 's|^USE_STATIC_SITE2=.*|USE_STATIC_SITE2=true|' srcs/.env; \
+		docker compose -f ${COMPOSE_FILE_PATH} build static_site2; \
+		docker compose -f ${COMPOSE_FILE_PATH} up -d static_site2; \
+		if ! grep -q "${LOGIN}.portfolio.42.fr" /etc/hosts; then \
+			( ( docker inspect --format='{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' static_site2 | xargs echo -n ) && ( echo "	${LOGIN}.portfolio.42.fr" ) ) | sudo tee -a /etc/hosts > /dev/null; \
+		fi \
 	else \
 		echo "Mandatory not found, need make before."; \
 	fi
@@ -52,7 +64,7 @@ config:
     # Validate and view final docker-compose config
 	@docker compose -f ${COMPOSE_FILE_PATH} config
 
-build:
+private build:
     # Create main data folder if it doesn't exist
 	@mkdir -p /home/${LOGIN}/data
     # Create html folder
@@ -63,10 +75,18 @@ build:
 	@docker compose -f ${COMPOSE_FILE_PATH} build nginx mariadb wordpress
 
 up:
-    # Start ftp container in detached mode
-	@if [ "${USE_FTP}" = "true" ]; then \
-		docker compose -f ${COMPOSE_FILE_PATH} up --build -d ftp; \
+    # Start static_site container in detached mode
+	@if [ "${USE_STATIC_SITE2}" = "true" ]; then \
+		docker compose -f ${COMPOSE_FILE_PATH} up --build -d static_site2; \
 	fi
+#     # Start static_site container in detached mode
+# 	@if [ "${USE_STATIC_SITE}" = "true" ]; then \
+# 		docker compose -f ${COMPOSE_FILE_PATH} up --build -d static_site; \
+# 	fi
+#     # Start ftp container in detached mode
+# 	@if [ "${USE_FTP}" = "true" ]; then \
+# 		docker compose -f ${COMPOSE_FILE_PATH} up --build -d ftp; \
+# 	fi
 #     # Start adminer container in detached mode
 # 	@if [ "${USE_ADMINER}" = "true" ]; then \
 # 		docker compose -f ${COMPOSE_FILE_PATH} up --build -d adminer; \
@@ -79,12 +99,20 @@ up:
 # 	@if [ "${USE_REDIS}" = "true" ]; then \
 # 		docker compose -f ${COMPOSE_FILE_PATH} up --build -d redis; \
 # 	fi
+	@sudo sed -i '\|^1.*.42.fr$$|d' /etc/hosts
     # Start others containers in detached mode
 	@docker compose -f ${COMPOSE_FILE_PATH} up -d --build mariadb wordpress nginx
     # Map nginx container IP to ${LOGIN}.42.fr in /etc/hosts
 	@if docker ps -a --format '{{.Names}}' | grep -q '^nginx$$'; then \
-		sudo sed -i '\|^1.*.42.fr$$|d' /etc/hosts; \
 		( ( docker inspect --format='{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' nginx | xargs echo -n ) && ( echo "	${LOGIN}.42.fr" ) ) | sudo tee -a /etc/hosts > /dev/null; \
+	fi
+#     # Map static_site container IP to ${LOGIN}.portfolio.42.fr in /etc/hosts
+# 	@if docker ps -a --format '{{.Names}}' | grep -q '^static_site$$'; then \
+# 		( ( docker inspect --format='{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' static_site | xargs echo -n ) && ( echo "	${LOGIN}.portfolio.42.fr" ) ) | sudo tee -a /etc/hosts > /dev/null; \
+# 	fi
+    # Map static_site2 container IP to ${LOGIN}.portfolio.42.fr in /etc/hosts
+	@if docker ps -a --format '{{.Names}}' | grep -q '^static_site2$$'; then \
+		( ( docker inspect --format='{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' static_site2 | xargs echo -n ) && ( echo "	${LOGIN}.portfolio.42.fr" ) ) | sudo tee -a /etc/hosts > /dev/null; \
 	fi
     # Remove dangling images
 	@docker image prune -af
@@ -117,6 +145,9 @@ fclean:
 	@sed -i 's|^USE_PORTAINER=.*|USE_PORTAINER=false|' srcs/.env
 	@sed -i 's|^USE_ADMINER=.*|USE_ADMINER=false|' srcs/.env
 	@sed -i 's|^USE_FTP=.*|USE_FTP=false|' srcs/.env
+	@sed -i 's|^USE_STATIC_SITE=.*|USE_STATIC_SITE=false|' srcs/.env
+	@sed -i 's|^USE_STATIC_SITE2=.*|USE_STATIC_SITE2=false|' srcs/.env
+
 
 re:
 	$(MAKE) fclean

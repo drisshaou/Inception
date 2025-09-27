@@ -6,7 +6,7 @@ server {
 server {
 	listen 443 ssl;
 	listen [::]:443 ssl;
-	
+
 	ssl_protocols TLSv1.2 TLSv1.3;
 	ssl_prefer_server_ciphers on;
 	ssl_ciphers ECDH+AESGCM:ECDH+AES256:ECDH+AES128:DHE+AES128:!ADH:!AECDH:!MD5;
@@ -40,36 +40,6 @@ server {
 		proxy_set_header X-Forwarded-Port 443;
 		proxy_set_header Host $host;
 	}
-
-#	location /portainer/ {
-#		proxy_pass http://portainer:9000/;  # vers le container portainer
-#		proxy_set_header Host $host;
-#		proxy_set_header X-Real-IP $remote_addr;
-#		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-#		proxy_set_header X-Forwarded-Proto $scheme;
-
-#		# WebSocket support
-#		proxy_http_version 1.1;
-#		proxy_set_header Upgrade $http_upgrade;
-#		proxy_set_header Connection "upgrade";
-#	}
-
-#	location /portainer/ {
-#		try_files $uri =404;
-#		fastcgi_pass portainer:9000;
-#		include /etc/nginx/fastcgi_params;
-#		fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-#		fastcgi_param SCRIPT_NAME $fastcgi_script_name;
-
-#		fastcgi_index index.php;
-#		fastcgi_param HTTPS on;			# maybe unusefull
-		
-#		proxy_set_header X-Real-IP $remote_addr;
-#		proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-#		proxy_set_header X-Forwarded-Proto https;
-#		proxy_set_header X-Forwarded-Port 443;
-#		proxy_set_header Host $host;
-#	}
 
 	location ~* \.(jpg|jpeg|gif|css|png|js|ico|html|xml|txt)$ {
 		root /var/www/html;

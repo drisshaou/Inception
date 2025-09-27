@@ -1,5 +1,32 @@
 services:
 
+  static_site2:
+    image: static_site2
+    build:
+      context: ./requirements/bonus/static_site2
+    container_name: static_site2
+    volumes:
+      - ./requirements/bonus/static_site2/app:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - 3000:3000
+    restart: always
+    networks:
+      - network
+  
+  static_site:
+    image: static_site
+    build:
+      context: ./requirements/bonus/static_site
+    container_name: static_site
+    volumes:
+      - ./requirements/bonus/static_site/html:/var/www/html
+    ports:
+      - 8000:80
+    restart: always
+    networks:
+      - network
+
   ftp:
     image: ftp
     build:
@@ -90,8 +117,8 @@ services:
     depends_on:
       - wordpress
     ports:
-      - 443:443
       - 80:80
+      - 443:443
     restart: always
     networks:
       - network
