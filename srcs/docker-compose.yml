@@ -1,28 +1,14 @@
 services:
-
-  static_site2:
-    image: static_site2
-    build:
-      context: ./requirements/bonus/static_site2
-    container_name: static_site2
-    volumes:
-      - ./requirements/bonus/static_site2/app:/usr/src/app
-      - /usr/src/app/node_modules
-    ports:
-      - 3000:3000
-    restart: always
-    networks:
-      - network
-  
   static_site:
     image: static_site
     build:
       context: ./requirements/bonus/static_site
     container_name: static_site
     volumes:
-      - ./requirements/bonus/static_site/html:/var/www/html
+      - static_site_volume:/usr/src/app
+      - node_modules_volume:/usr/src/app/node_modules
     ports:
-      - 8000:80
+      - 3000:3000
     restart: always
     networks:
       - network
@@ -35,8 +21,6 @@ services:
     env_file: .env
     volumes:
       - html_volume:/var/www/html
-    # depends_on:
-    #   - wordpress
     ports:
       - 21:21
       - 30000-30009:30000-30009
@@ -57,12 +41,13 @@ services:
 
   portainer:
     image: portainer
+    command: --admin-password '${BCRYPT_HASH_PASSWORD}'
     build:
       context: ./requirements/bonus/portainer
     container_name: portainer
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
       - portainer_volume:/data
+      - /var/run/docker.sock:/var/run/docker.sock
     ports:
       - 9443:9443
     restart: always
@@ -131,6 +116,7 @@ volumes:
       type: 'ext4'
       o: 'bind,rw'
       device: '/home/${LOGIN}/data/html'
+
   mariadb_volume:
     external: false
     driver: local
@@ -138,6 +124,17 @@ volumes:
       type: 'ext4'
       o: 'bind,rw'
       device: '/home/${LOGIN}/data/mariadb'
+
+  static_site_volume:
+    external: false
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind,rw'
+      device: '${PWD}/srcs/requirements/bonus/static_site/app'
+
+  node_modules_volume:
+
   portainer_volume:
     external: false
     driver: local
@@ -145,6 +142,7 @@ volumes:
       type: 'ext4'
       o: 'bind,rw'
       device: '/home/${LOGIN}/data/portainer'
+
   redis_volume:
     external: false
     driver: local
@@ -152,6 +150,7 @@ volumes:
       type: 'ext4'
       o: 'bind,rw'
       device: '/home/${LOGIN}/data/redis'
+
 networks:
   network:
     driver: bridge

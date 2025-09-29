@@ -85,8 +85,8 @@ __redis_config()
             touch "$INIT_MARK"
         fi
 
-        # If Redis usage is enabled (USE_REDIS=true)
-        if [ "$USE_REDIS" = "true" ]; then
+        # If Redis usage is enabled (HAS_BONUS=true)
+        if [ "$HAS_BONUS" = "true" ]; then
 
             # Wait until Redis responds with PONG using the provided password
             until redis-cli -h redis -a "$REDIS_PASSWORD" ping 2>/dev/null | grep -q PONG; do
@@ -101,7 +101,7 @@ __redis_config()
             wp redis enable --allow-root
 
         else
-            # If Redis plugin is active but USE_REDIS is false, disable it
+            # If Redis plugin is active but HAS_BONUS is false, disable it
             if wp plugin is-active redis-cache --allow-root; then
                 wp redis disable --allow-root
                 wp plugin deactivate redis-cache --allow-root

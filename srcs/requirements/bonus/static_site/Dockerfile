@@ -1,27 +1,34 @@
+# From Debian Bullseye
 FROM debian:bullseye
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-# Make update, install, apache2, nano
-RUN 	apt-get update \
-		&& apt-get install -y --no-install-recommends \
-		apache2 \
-		nano \
-		&& apt-get clean \
+# Install Node.js + npm
+RUN		apt-get update && apt-get install -y \
+        curl \
+        gnupg \
+		&& curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+		&& apt-get install -y nodejs \
 		&& rm -rf /var/lib/apt/lists/*
 
-# Add script directory into tmp
-ADD		./tools /tmp/tools
+# Create user and set working directory
+RUN		useradd -m nodeuser
+WORKDIR	/usr/src/app
 
-# Give execution permission to file
-RUN		chmod +x /tmp/tools/set_static_site.sh
+# Copy package.json + package-lock.json first
+COPY	./app/package*.json ./
 
-# Copy all files and directories needed for the static web site
-COPY	./html /var/www/html/
+# Install dependencies (express sera installé ici)
+RUN		npm install
 
-# Expose port
-EXPOSE 	80
+# Copy remaining code (app.js, public/, etc.)
+COPY	./app ./
 
-ENTRYPOINT ["/tmp/tools/set_static_site.sh"]
+# Mode non-root user
+USER	nodeuser
 
-CMD ["apache2ctl", "-D", "FOREGROUND"]
+# Expose internal port
+EXPOSE	3000
+
+# Start server
+CMD ["npm", "start"]
