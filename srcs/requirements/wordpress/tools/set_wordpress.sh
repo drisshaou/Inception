@@ -57,7 +57,6 @@ __wordpress_config()
         --role=author \
         --allow-root
 
-        # Set ownership of all files in /var/www/html/ to the web server user (www-data)
     fi
 }
 
@@ -71,9 +70,6 @@ __redis_config()
 
             # Install the Redis Object Cache plugin
             wp plugin install redis-cache --allow-root
-
-            # wp redis disable --allow-root
-            # wp plugin deactivate redis-cache --allow-root
 
             # Inject configuration line(s) into wp-config.php (e.g., for Redis host/connection)
             sed -i "$CMD0" "$WP_CONF"
@@ -96,6 +92,8 @@ __wordpress_config
 sleep 2
 __redis_config
 
+# Set ownership in /var/www/html/ to the web server user [www-data:www-data]
+# Change mode modifies file permissions.
 chown -R www-data:www-data /var/www/html
 chmod -R 755 /var/www/html
 
