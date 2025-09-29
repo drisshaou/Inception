@@ -58,7 +58,6 @@ __wordpress_config()
         --allow-root
 
         # Set ownership of all files in /var/www/html/ to the web server user (www-data)
-        chown -R www-data:www-data /var/www/html/
     fi
 }
 
@@ -73,6 +72,9 @@ __redis_config()
             # Install the Redis Object Cache plugin
             wp plugin install redis-cache --allow-root
 
+            # wp redis disable --allow-root
+            # wp plugin deactivate redis-cache --allow-root
+
             # Inject configuration line(s) into wp-config.php (e.g., for Redis host/connection)
             sed -i "$CMD0" "$WP_CONF"
 
@@ -84,29 +86,6 @@ __redis_config()
             # Create a marker file to avoid reinitializing next time
             touch "$INIT_MARK"
         fi
-
-        # If Redis usage is enabled (HAS_BONUS=true)
-        if [ "$HAS_BONUS" = "true" ]; then
-
-            # Wait until Redis responds with PONG using the provided password
-            until redis-cli -h redis -a "$REDIS_PASSWORD" ping 2>/dev/null | grep -q PONG; do
-                echo "⏳ Waiting Redis..."
-                sleep 2
-            done
-
-            # Activate the Redis plugin
-            wp plugin activate redis-cache --allow-root
-
-            # Enable object cache using Redis
-            wp redis enable --allow-root
-
-        else
-            # If Redis plugin is active but HAS_BONUS is false, disable it
-            if wp plugin is-active redis-cache --allow-root; then
-                wp redis disable --allow-root
-                wp plugin deactivate redis-cache --allow-root
-            fi
-        fi
     else
         # wp-config.php file not found, display info
         echo "[INFO] File $WP_CONF not found."
@@ -116,6 +95,10 @@ __redis_config()
 __wordpress_config
 sleep 2
 __redis_config
+
+chown -R www-data:www-data /var/www/html
+chmod -R 755 /var/www/html
+
 
 echo "[INFO] Starting wordpress with command: $*"
 
