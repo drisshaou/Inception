@@ -4,6 +4,8 @@ services:
     build:
       context: ./requirements/bonus/static_site
     container_name: static_site
+    profiles: ["bonus"]
+    command: npm start
     volumes:
       - static_site_volume:/usr/src/app
       - node_modules_volume:/usr/src/app/node_modules
@@ -18,6 +20,8 @@ services:
     build:
       context: ./requirements/bonus/ftp
     container_name: ftp
+    profiles: ["bonus"]
+    command: vsftpd /etc/vsftpd.conf
     env_file: .env
     volumes:
       - html_volume:/var/www/html
@@ -33,6 +37,8 @@ services:
     build:
       context: ./requirements/bonus/adminer
     container_name: adminer
+    profiles: ["bonus"]
+    command: php -S [::]:8081 -t /var/www/html
     ports:
       - 8081:8081
     restart: always
@@ -45,18 +51,23 @@ services:
     build:
       context: ./requirements/bonus/portainer
     container_name: portainer
+    profiles: ["bonus"]
     volumes:
       - portainer_volume:/data
       - /var/run/docker.sock:/var/run/docker.sock
     ports:
       - 9443:9443
     restart: always
+    networks:
+      - network
 
   redis:
     image: redis
     build:
       context: ./requirements/bonus/redis
     container_name: redis
+    profiles: ["bonus"]
+    command: redis-server /etc/redis/redis.conf
     env_file: .env
     volumes:
       - redis_volume:/etc/redis
@@ -134,6 +145,7 @@ volumes:
       device: '${PWD}/srcs/requirements/bonus/static_site/app'
 
   node_modules_volume:
+    driver: local
 
   portainer_volume:
     external: false
