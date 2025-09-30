@@ -1,72 +1,242 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio - Accueil</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 text-gray-900">
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio - Driss Haouhaou</title>
 
-  <!-- Navbar -->
-  <header class="bg-gray-900 text-white sticky top-0 z-50">
-    <nav class="container mx-auto flex justify-between items-center p-4">
-      <a href="index.html" class="text-2xl font-bold">MonPortfolio</a>
-      <ul class="hidden md:flex space-x-6">
-        <li><a href="index.html" class="hover:text-orange-400">Accueil</a></li>
-        <li><a href="cv.html" class="hover:text-orange-400">CV</a></li>
-        <li><a href="contact.html" class="hover:text-orange-400">Contact</a></li>
-      </ul>
-      <button class="md:hidden text-2xl" id="menu-btn">☰</button>
-    </nav>
-    <!-- Menu mobile -->
-    <ul id="mobile-menu" class="flex flex-col space-y-4 bg-gray-800 p-0 md:hidden max-h-0 overflow-hidden transition-all duration-500 ease-in-out">
-      <li><a href="index.html" class="hover:text-orange-400">Accueil</a></li>
-      <li><a href="cv.html" class="hover:text-orange-400">CV</a></li>
-      <li><a href="contact.html" class="hover:text-orange-400">Contact</a></li>
-    </ul>
-  </header>
+    <link href="/css/output.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@100;200;300;400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Work+Sans:wght@100;200;300;400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Urbanist:wght@100;300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+  </head>
+  <body>
+    <style>
+      .pattern {
+        background-image: url("/img/background42.png");
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        height: 100vh;
+      }
 
-  <!-- Section Hero -->
-  <section class="w-full text-center py-10 bg-gradient-to-r from-orange-500 to-red-500 text-white">
-    <div class="sm:w-full md:w-full lg:w-2/3 mx-auto">
-      <h1 class="text-4xl md:text-6xl font-bold mb-4">Bienvenue sur mon portfolio</h1>
-      
-      <p class="text-lg md:text-2xl mb-6">
-        Je suis <span class="font-semibold">Haouhaou Driss</span>, étudiant à l'École 42, 
-        <br>passionné par le code et l’architecture des systèmes. 🚀
-      </p>
+      .custom-font-1 {
+        font-family: "Raleway", sans-serif;
+      }
 
-      <p class="max-w-2xl mx-auto text-md md:text-lg mb-6">
-        Après avoir traversé un bon nombre de projets du tronc commun<br>— de <strong>libft</strong> à <strong>ft_irc</strong> —<br>
-        il ne me reste plus que <strong>Inception</strong> et <strong>ft_irc</strong> à faire valider pour boucler cette étape et passer à l'exam 6.
-        <br>Mon objectif ?<br>Relever le défi du projet <strong>Transcendance</strong> et explorer le monde du développement 
-        temps réel, du front au back.
-      </p>
+      .custom-font-2 {
+        font-family: "Urbanist", sans-serif;
+      }
+    </style>
 
-      <p class="italic max-w-2xl mx-auto text-sm md:text-md mb-10">
-        Curieux, persévérant et toujours motivé à apprendre, je cherche à transformer mes compétences en outils 
-        concrets pour créer, innover et collaborer sur des projets ambitieux.
-      </p>
-
-      <div class="flex justify-center space-x-4">
-        <a href="cv.html" 
-          class="bg-white border border-white text-orange-600 px-6 py-3 rounded font-bold shadow hover:text-white hover:bg-orange-600 transition">
-          Voir mon CV
-        </a>
-        <a href="contact.html" 
-          class="bg-transparent border border-white px-6 py-3 rounded font-bold shadow hover:bg-white hover:text-orange-600 transition">
-          Me contacter
+    <!-- Header -->
+    <header class="pattern">
+      <div class="flex flex-col items-center justify-center text-center h-screen bg-indigo-900/70">
+        <h1 class="text-white font-bold lg:text-7xl text-4xl tracking-wide custom-font-1">
+          Driss Haouhaou
+        </h1>
+        <p class="text-gray-200 mx-auto mt-4 max-w-xl sm:text-xl tracking-widest font-light">
+          Étudiant à l'École 42 • Développeur C / C++ • Passionné par le DevOps et les systèmes
+        </p>
+        <a href="#projects"
+          class="mt-8 px-6 py-3 bg-white text-indigo-800 font-semibold rounded-lg shadow hover:text-white hover:bg-indigo-900">
+          Découvrir mes projets
         </a>
       </div>
-    </div>
-  </section>
+    </header>
+    <!-- End of Header -->
 
-  <!-- Footer -->
-  <footer class="bg-gray-900 text-white sticky top-0 z-50 text-center py-4">
-    © 2025 - Mon Portfolio | Tous droits réservés
-  </footer>
+    <!-- About Section -->
+    <section id="about">
+      <div class="mx-auto max-w-screen-2xl px-4 py-16 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:h-screen lg:grid-cols-2">
+          <div class="relative z-10 lg:py-16">
+            <div class="relative h-64 sm:h-80 lg:h-full">
+              <img
+                alt="my picture"
+				src="/img/drhaouha.png"
+                class="absolute inset-0 h-full w-full object-cover rounded-lg shadow"
+              />
+            </div>
+          </div>
 
-  <script src="./js/script.js"></script>
-</body>
+          <div class="relative flex items-center bg-gray-50">
+            <div class="p-8 sm:p-16 lg:p-24">
+              <h2 class="text-2xl font-bold sm:text-3xl text-indigo-700">À propos de moi</h2>
+              <p class="mt-4 text-gray-600 leading-relaxed">
+                Je m'appelle <strong>Driss Haouhaou</strong>, étudiant à <strong>l'École 42</strong>.
+                Je suis passionné par la programmation bas-niveau, la conception de serveurs réseau,
+                et le déploiement d'infrastructures avec Docker et Linux.
+              </p>
+              <p class="mt-4 text-gray-600 leading-relaxed">
+                Mes projets incluent <em>Minishell</em>, <em>IRC Server</em> et
+                <em>Inception</em>. Ils m'ont permis d'apprendre à combiner la rigueur du C/C++,
+                les bonnes pratiques DevOps, et le travail collaboratif en équipe.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End of About Section -->
+
+    <!-- Skillset Section -->
+    <section class="bg-gray-50">
+      <div class="container grid grid-cols-1 gap-10 px-6 py-12 mx-auto lg:grid-cols-3">
+        <div>
+          <h1 class="mt-2 text-2xl font-semibold text-indigo-700 md:text-3xl">
+            Mes compétences techniques
+          </h1>
+          <p class="mt-3 text-gray-600">Apprises à l'École 42 et sur mes projets personnels.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-12 lg:col-span-2 sm:grid-cols-2">
+          <div>
+            <h2 class="font-semibold text-lg text-indigo-700">C & C++</h2>
+            <p class="mt-1 text-gray-600">
+              Programmation système, sockets, gestion mémoire et structures avancées.
+            </p>
+          </div>
+          <div>
+            <h2 class="font-semibold text-lg text-indigo-700">Docker & DevOps</h2>
+            <p class="mt-1 text-gray-600">
+              Conteneurisation avec Docker & Docker Compose, orchestration et automatisation.
+            </p>
+          </div>
+          <div>
+            <h2 class="font-semibold text-lg text-indigo-700">Linux</h2>
+            <p class="mt-1 text-gray-600">Administration systèmes, scripts Bash, sécurité.</p>
+          </div>
+          <div>
+            <h2 class="font-semibold text-lg text-indigo-700">Git & GitHub</h2>
+            <p class="mt-1 text-gray-600">Versionning, branches, workflows collaboratifs.</p>
+          </div>
+          <div>
+            <h2 class="font-semibold text-lg text-indigo-700">Networking</h2>
+            <p class="mt-1 text-gray-600">Protocoles TCP/IP, serveurs IRC & HTTP.</p>
+          </div>
+          <div>
+            <h2 class="font-semibold text-lg text-indigo-700">WordPress & Nginx</h2>
+            <p class="mt-1 text-gray-600">
+              Déploiement de sites dynamiques avec MariaDB, Redis et SSL.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End of Skillset Section -->
+
+    <!-- Projects Section -->
+    <section id="projects">
+      <div class="max-w-screen-xl px-4 py-12 mx-auto sm:px-6 lg:px-8">
+        <header class="text-center">
+          <h2 class="text-xl font-bold text-indigo-700 sm:text-3xl">Mes projets</h2>
+          <p class="max-w-lg mx-auto mt-4 text-gray-600">
+            Voici quelques-uns des projets réalisés à l'École 42.
+          </p>
+        </header>
+
+        <ul class="grid grid-cols-1 gap-6 mt-8 lg:grid-cols-3">
+          <li class="bg-white rounded-xl shadow hover:shadow-lg transition p-4">
+            <h3 class="text-lg font-semibold text-gray-800">Minishell</h3>
+            <p class="text-gray-600 text-sm mt-2">
+              Un interpréteur de commandes reproduisant le comportement de bash (pipes, redirections,
+              variables d'environnement).
+            </p>
+          </li>
+          <li class="bg-white rounded-xl shadow hover:shadow-lg transition p-4">
+            <h3 class="text-lg font-semibold text-gray-800">Inception</h3>
+            <p class="text-gray-600 text-sm mt-2">
+              Infrastructure multi-conteneurs Docker (Nginx, WordPress, MariaDB, Redis, FTP, Adminer,
+              site statique).
+            </p>
+          </li>
+          <li class="bg-white rounded-xl shadow hover:shadow-lg transition p-4">
+            <h3 class="text-lg font-semibold text-gray-800">IRC Server</h3>
+            <p class="text-gray-600 text-sm mt-2">
+              Implémentation d'un serveur IRC conforme à la RFC 1459 avec gestion des salons et
+              commandes.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <!-- End of Projects Section -->
+
+    <!-- Footer / Contact Section -->
+    <footer class="bg-gray-50" id="contact">
+      <div class="px-4 py-16 mx-auto max-w-screen-xl">
+        <h3 class="text-2xl font-semibold text-center text-indigo-700">Me contacter</h3>
+        <p class="mt-2 text-center text-gray-600">
+          Tu souhaites collaborer ou juste échanger ? Remplis ce formulaire 👇
+        </p>
+
+        <form action="#" method="POST" class="mt-8 max-w-xl mx-auto space-y-6">
+          <div>
+            <label for="name" class="block text-sm font-medium text-gray-700">Nom</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-700 focus:ring focus:ring-indigo-200"
+              placeholder="Votre nom"
+            />
+          </div>
+
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-700 focus:ring focus:ring-indigo-200"
+              placeholder="vous@example.com"
+            />
+          </div>
+
+          <div>
+            <label for="message" class="block text-sm font-medium text-gray-700">Message</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              required
+              class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-700 focus:ring focus:ring-indigo-200"
+              placeholder="Écris ton message ici..."
+            ></textarea>
+          </div>
+
+          <div class="text-center">
+            <button
+              type="submit"
+              class="px-6 py-3 bg-indigo-900 text-white font-medium rounded-lg shadow hover:bg-black focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-700"
+            >
+              Envoyer
+            </button>
+          </div>
+        </form>
+
+        <p class="mt-12 text-center text-xs text-gray-500 tracking-wider">
+          &copy; 2025 Driss Haouhaou. Tous droits réservés.
+        </p>
+      </div>
+    </footer>
+    <!-- End of Footer / Contact Section -->
+
+  </body>
 </html>

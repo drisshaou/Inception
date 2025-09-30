@@ -166,4 +166,4 @@ volumes:
 networks:
   network:
     driver: bridge
-    # external: false
+    external: false
