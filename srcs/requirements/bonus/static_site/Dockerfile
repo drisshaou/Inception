@@ -1,5 +1,5 @@
-# From Debian Bullseye
-FROM debian:bullseye
+# From Debian bookworm
+FROM debian:bookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
 

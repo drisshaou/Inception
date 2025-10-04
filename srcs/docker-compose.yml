@@ -21,7 +21,6 @@ services:
       context: ./requirements/bonus/ftp
     container_name: ftp
     profiles: ["bonus"]
-    command: vsftpd /etc/vsftpd.conf
     env_file: .env
     volumes:
       - html_volume:/var/www/html
@@ -133,6 +132,9 @@ volumes:
       type: 'ext4'
       o: 'bind,rw'
       device: '/home/${LOGIN}/data/mariadb'
+
+  pureftpd_volume:
+    driver: local
 
   static_site_volume:
     external: false

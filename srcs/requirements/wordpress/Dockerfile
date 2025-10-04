@@ -1,14 +1,14 @@
-# From debian bullseye
-FROM debian:bullseye
+# From debian bookworm
+FROM debian:bookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
 
 # Make update, install, all php stuf, curl, tar
 RUN		apt-get update \
 		&& apt-get install -y --no-install-recommends \
-		php7.4 php7.4-fpm php7.4-mysql php7.4-gd \
-		php7.4-curl php7.4-xml php7.4-zip php7.4-mbstring php7.4-soap php7.4-dom \
-		php7.4-redis \
+		php8.2 php8.2-fpm php8.2-mysql php8.2-gd \
+		php8.2-curl php8.2-xml php8.2-zip php8.2-mbstring php8.2-soap php8.2-dom \
+		php8.2-redis \
 		redis-tools \
 		mariadb-client \
 		tar \
@@ -28,10 +28,10 @@ RUN		cd /tmp \
 		&& rm -f /tmp/wp-cli.phar
 
 # Change listen value to 9000
-RUN		sed -i 's|listen = /run/php/php7.4-fpm.sock|listen = 9000|g' \
-		/etc/php/7.4/fpm/pool.d/www.conf
+RUN		sed -i 's|listen = /run/php/php8.2-fpm.sock|listen = 9000|g' \
+		/etc/php/8.2/fpm/pool.d/www.conf
 
-# Create diretory for php7.4-fpm.pid
+# Create diretory for php8.2-fpm.pid
 RUN		mkdir -p /run/php
 
 # Add tools directory into tmp
@@ -45,4 +45,4 @@ EXPOSE	9000
 
 ENTRYPOINT ["/tmp/tools/set_wordpress.sh"]
 
-CMD ["/usr/sbin/php-fpm7.4", "-F", "-R"]
+CMD ["/usr/sbin/php-fpm8.2", "-F", "-R"]
