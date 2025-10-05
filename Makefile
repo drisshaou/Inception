@@ -25,23 +25,25 @@ enable-redis:
 		echo "Waiting for Redis... [$$i]"; \
 		sleep 2; i=$$((i+1)); \
 	done; \
-	i=0; \
-	while ! docker exec wordpress wp core is-installed --allow-root --path=/var/www/html >/dev/null 2>&1 && [ "$$i" -lt 30 ]; do \
-		echo "Waiting for WordPress... [$$i]"; \
-		sleep 2; i=$$((i+1)); \
-	done; \
-	i=0; \
-	while ! docker exec wordpress wp plugin is-installed redis-cache --allow-root --path=/var/www/html >/dev/null 2>&1 && [ "$$i" -lt 30 ]; do \
-		echo "Waiting for redis-cache plugin... [$$i]"; \
-		sleep 2; i=$$((i+1)); \
-	done; \
-	sleep 3; \
-	echo "Ensuring Redis plugin is active..."; \
-	docker exec wordpress wp plugin is-active redis-cache --allow-root --path=/var/www/html \
-		|| docker exec wordpress wp plugin activate redis-cache --allow-root --path=/var/www/html; \
-	docker exec wordpress wp redis enable --allow-root --path=/var/www/html; \
-	echo "Redis object cache status:"; \
-	docker exec wordpress wp redis status --allow-root --path=/var/www/html
+	if [ "$$i" -ne 30 ]; then \
+		j=0; \
+		while ! docker exec wordpress wp core is-installed --allow-root --path=/var/www/html >/dev/null 2>&1 && [ "$$j" -lt 30 ]; do \
+			echo "Waiting for WordPress... [$$j]"; \
+			sleep 2; j=$$((j+1)); \
+		done; \
+		j=0; \
+		while ! docker exec wordpress wp plugin is-installed redis-cache --allow-root --path=/var/www/html >/dev/null 2>&1 && [ "$$j" -lt 30 ]; do \
+			echo "Waiting for redis-cache plugin... [$$j]"; \
+			sleep 2; j=$$((j+1)); \
+		done; \
+		sleep 3; \
+		echo "Ensuring Redis plugin is active..."; \
+		docker exec wordpress wp plugin is-active redis-cache --allow-root --path=/var/www/html \
+			|| docker exec wordpress wp plugin activate redis-cache --allow-root --path=/var/www/html; \
+		docker exec wordpress wp redis enable --allow-root --path=/var/www/html; \
+		echo "Redis object cache status:"; \
+		docker exec wordpress wp redis status --allow-root --path=/var/www/html; \
+	fi
 
 config:
     # Validate and view final docker-compose config

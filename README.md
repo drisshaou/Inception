@@ -57,6 +57,7 @@ docker rm <container>
 docker exec -it <container> <commande>
 → Exécute une commande dans un conteneur en cours.
 Exemple : docker exec -it nginx bash
+Exemple pour PID : docker exec -it wordpress ps -ef / docker exec -it wordpress ps -aux 
 
 🔹 3. Volumes & Réseaux
 
@@ -106,6 +107,10 @@ Conteneurs = docker run, docker ps, docker stop/start/rm, docker exec
 Nettoyage = docker system prune, docker volume prune
 
 Compose = docker compose up/down/build
+
+
+
+
 
 
 
