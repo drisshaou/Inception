@@ -95,8 +95,8 @@ __redis_config
 # Set ownership in /var/www/html/ to the web server user [www-data:www-data]
 # Change mode modifies file permissions.
 chown -R www-data:www-data /var/www/html
-chmod -R 755 /var/www/html
-
+# Give rights to www-data user and group to permit user ftp to modify files
+chmod -R 775 /var/www/html
 
 echo "[INFO] Starting wordpress with command: $*"
 

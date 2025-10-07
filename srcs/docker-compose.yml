@@ -1,19 +1,19 @@
 services:
-  # static_site:
-  #   image: static_site
-  #   build:
-  #     context: ./requirements/bonus/static_site
-  #   container_name: static_site
-  #   profiles: ["bonus"]
-  #   command: npm start
-  #   volumes:
-  #     - static_site_volume:/usr/src/app
-  #     - node_modules_volume:/usr/src/app/node_modules
-  #   ports:
-  #     - 3000:3000
-  #   restart: always
-  #   networks:
-  #     - network
+  static_site:
+    image: static_site
+    build:
+      context: ./requirements/bonus/static_site
+    container_name: static_site
+    profiles: ["bonus"]
+    command: npm start
+    volumes:
+      - static_site_volume:/usr/src/app
+      - node_modules_volume:/usr/src/app/node_modules
+    ports:
+      - 3000:3000
+    restart: always
+    networks:
+      - network
 
   ftp:
     image: ftp
@@ -33,34 +33,34 @@ services:
     networks:
       - network
 
-  # adminer:
-  #   image: adminer
-  #   build:
-  #     context: ./requirements/bonus/adminer
-  #   container_name: adminer
-  #   profiles: ["bonus"]
-  #   command: php -S [::]:8081 -t /var/www/html
-  #   ports:
-  #     - 8081:8081
-  #   restart: always
-  #   networks:
-  #     - network
+  adminer:
+    image: adminer
+    build:
+      context: ./requirements/bonus/adminer
+    container_name: adminer
+    profiles: ["bonus"]
+    command: php -S [::]:8081 -t /var/www/html
+    ports:
+      - 8081:8081
+    restart: always
+    networks:
+      - network
 
-  # portainer:
-  #   image: portainer
-  #   command: --admin-password '${BCRYPT_HASH_PASSWORD}'
-  #   build:
-  #     context: ./requirements/bonus/portainer
-  #   container_name: portainer
-  #   profiles: ["bonus"]
-  #   volumes:
-  #     - portainer_volume:/data
-  #     - /var/run/docker.sock:/var/run/docker.sock
-  #   ports:
-  #     - 9443:9443
-  #   restart: always
-  #   networks:
-  #     - network
+  portainer:
+    image: portainer
+    command: --admin-password '${BCRYPT_HASH_PASSWORD}'
+    build:
+      context: ./requirements/bonus/portainer
+    container_name: portainer
+    profiles: ["bonus"]
+    volumes:
+      - portainer_volume:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - 9443:9443
+    restart: always
+    networks:
+      - network
 
   redis:
     image: redis

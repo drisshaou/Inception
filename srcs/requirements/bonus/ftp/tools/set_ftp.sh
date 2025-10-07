@@ -26,19 +26,4 @@ while [ ! -f /var/www/html/.initialized ]; do
     sleep 2
 done
 
-echo "[DEBUG] chown for $FTP_USER done at every entrypoint"
-chown -R "$FTP_USER":www-data /var/www/html
-
-# Debug: print user and groups infos
-echo "[DEBUG] User information for $FTP_USER:"
-id "$FTP_USER"
-groups "$FTP_USER"
-getent passwd "$FTP_USER"
-getent group www-data || true
-
-echo "[DEBUG] Home directory permissions:"
-ls -ld /var/www/html
-stat -c "%U:%G %n" /var/www/html || true
-
-
 exec "$@"
