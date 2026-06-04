@@ -1,232 +1,239 @@
-# INCEPTION:
+*This project has been created as part of the 42 curriculum by drhaouha.*
 
-🚀 Récapitulatif des commandes Docker
-🔹 1. Gestion des images
+# Inception
 
-docker pull <image>
-→ Télécharge une image depuis Docker Hub (ou un registre privé).
-Exemple : docker pull debian:bullseye
+## Description
 
-docker build -t <nom_image> <chemin>
-→ Construit une image à partir d’un Dockerfile.
-Exemple : docker build -t nginx ./requirements/nginx
+System administration project centered on Docker. The goal is to set up a small multi-service infrastructure inside a personal virtual machine, orchestrated entirely with `docker-compose`. Each service runs in its own dedicated container built from scratch — no pre-made images from DockerHub allowed (except base Alpine/Debian).
 
-docker images
-→ Liste toutes les images présentes localement.
+The infrastructure exposes a WordPress site over HTTPS, with NGINX as the sole entry point (port 443, TLSv1.2/1.3), backed by a MariaDB database. All data is persisted via Docker named volumes stored on the host at `/home/drhaouha/data`.
 
-docker rmi <image>
-→ Supprime une image.
-Exemple : docker rmi nginx
+### Architecture
 
-🔹 2. Gestion des conteneurs
+```
+WWW (port 443)
+      │
+  [NGINX] ──────────── TLSv1.2/1.3
+      │
+  [WordPress + php-fpm] (port 9000)
+      │
+  [MariaDB] (port 3306)
+      │          │
+   [volume:db]  [volume:wordpress]
+```
 
-docker run <options> <image>
-→ Lance un conteneur à partir d’une image.
-Options utiles :
+### Design Choices
 
--d → détaché (background)
+| Topic | Choice | Rationale |
+|-------|--------|-----------|
+| **VM vs Docker** | Docker | Lighter than a full VM — shares the host kernel, faster startup, easier to reproduce |
+| **Secrets vs Env Variables** | `.env` file (gitignored) | Single source of truth for all credentials; Docker secrets add complexity without benefit at this scale |
+| **Docker Network vs Host Network** | Docker bridge network | Isolates containers from the host; `network: host` and `--link` are explicitly forbidden |
+| **Named Volumes vs Bind Mounts** | Named volumes | Managed by Docker, portable, and required by the subject for WordPress and DB data |
 
--it → interactif + terminal
+## Instructions
 
---name <nom> → donne un nom au conteneur
+### Prerequisites
 
--p host:container → mappe un port
-Exemple : docker run -d -p 8080:80 nginx
-Exemple : docker run -it --rm -e FTP_USER=ftp42 -e FTP_PASSWORD=ftp42! ftp:latest /bin/sh
+- A Linux virtual machine with Docker and Docker Compose installed
+- `make` available
+- Domain `drhaouha.42.fr` pointing to your local IP (add to `/etc/hosts`)
 
+### Setup
 
-docker ps
-→ Liste les conteneurs en cours d’exécution.
+```bash
+# Clone the repository
+git clone <repo_url>
+cd inception
 
-docker ps -a
-→ Liste tous les conteneurs (même arrêtés).
+# Create the environment file (never commit this)
+cp srcs/.env.example srcs/.env
+# Edit srcs/.env with your values
+```
 
-docker stop <container>
-→ Arrête un conteneur en cours.
+The `.env` file at `srcs/.env` holds all configuration — database credentials, WordPress users, Redis password, FTP credentials, and domain name. It must be present before running `make` and must **never** be committed to git.
 
-docker start <container>
-→ Relance un conteneur déjà existant.
+Example variables:
 
-docker restart <container>
-→ Redémarre un conteneur.
+```env
+LOGIN=drhaouha
+DOMAIN_NAME=drhaouha.42.fr
+MYSQL_HOST=mariadb
+MYSQL_ROOT_PASSWORD=...
+MYSQL_USER=...
+MYSQL_PASSWORD=...
+WORDPRESS_ADMIN=...
+WORDPRESS_AUTHOR=...
+REDIS_PASSWORD=...
+FTP_USER=...
+FTP_PASSWORD=...
+```
 
-docker rm <container>
-→ Supprime un conteneur.
-(il faut qu’il soit arrêté avant, sinon -f pour forcer)
+### Build and run
 
-docker exec -it <container> <commande>
-→ Exécute une commande dans un conteneur en cours.
-Exemple : docker exec -it nginx bash
-Exemple pour PID : docker exec -it wordpress ps -ef / docker exec -it wordpress ps -aux 
+```bash
+make        # builds mandatory images and starts all containers (nginx, wordpress, mariadb)
+make bonus  # builds and starts all services including bonus (docker compose profile: bonus)
+make down   # stops and removes containers
+make clean  # stops containers and removes volumes
+make re     # full rebuild (mandatory only)
+```
 
-🔹 3. Volumes & Réseaux
+### Access
 
-docker volume ls
-→ Liste les volumes.
+- WordPress site: `https://drhaouha.42.fr`
+- WordPress admin: `https://drhaouha.42.fr/wp-admin`
 
-docker volume rm <volume>
-→ Supprime un volume.
+## Directory Structure
 
-docker network ls
-→ Liste les réseaux Docker.
+```
+.
+├── Makefile
+└── srcs/
+    ├── docker-compose.yml
+    ├── .env
+    └── requirements/
+        ├── nginx/
+        │   ├── Dockerfile
+        │   └── conf/
+        ├── wordpress/
+        │   ├── Dockerfile
+        │   └── tools/
+        ├── mariadb/
+        │   ├── Dockerfile
+        │   └── tools/
+        └── bonus/
+```
 
-docker network inspect <réseau>
-→ Détaille un réseau.
+## Rules
 
-🔹 4. Nettoyage
+- Containers built from penultimate stable Alpine or Debian only
+- One `Dockerfile` per service, called via `docker-compose.yml`
+- No ready-made images, no DockerHub pulls (Alpine/Debian excepted)
+- No `network: host`, no `--link`, no `links:`
+- No infinite loop entrypoints (`tail -f`, `sleep infinity`, `while true`, bare `bash`)
+- No hardcoded passwords in Dockerfiles — use environment variables and secrets
+- No `latest` tag
+- NGINX is the only entrypoint — port 443 only
+- WordPress DB must have two users; administrator username must not contain `admin` or `administrator`
+- All credentials, API keys, and passwords must be gitignored
 
-docker system prune
-→ Supprime conteneurs arrêtés + réseaux non utilisés + caches.
+## Bonus
 
-docker system prune -a
-→ Supprime aussi les images non utilisées (dangereux, ça vide beaucoup).
+All bonus services use the `bonus` docker compose profile and are started with `make bonus`.
 
-docker volume prune
-→ Supprime les volumes inutilisés.
+| Service | Container | Port | Description |
+|---------|-----------|------|-------------|
+| Redis cache | `redis` | — | Object cache for WordPress via `redis-server`; config mounted from `redis_volume` |
+| FTP server | `ftp` | 21, 30000–30009 | vsftpd container pointing to the WordPress `html_volume` |
+| Static site | `static_site` | 3000 | Node.js app served with `npm start`; source bind-mounted from `srcs/requirements/bonus/static_site/app` |
+| Adminer | `adminer` | 8081 | Database management UI — `php -S [::]:8081` |
+| Portainer | `portainer` | 9443 | Docker management UI; mounts `/var/run/docker.sock` and `portainer_volume` |
 
-🔹 5. Avec Docker Compose
+## Resources
 
-docker compose up -d
-→ Lance tous les services définis dans docker-compose.yml.
+- [Docker documentation](https://docs.docker.com/)
+- [Docker Compose reference](https://docs.docker.com/compose/compose-file/)
+- [NGINX — SSL/TLS configuration](https://nginx.org/en/docs/http/configuring_https_servers.html)
+- [WordPress CLI (WP-CLI)](https://wp-cli.org/)
+- [MariaDB Docker setup](https://mariadb.com/kb/en/installing-and-using-mariadb-via-docker/)
+- [php-fpm configuration](https://www.php.net/manual/en/install.fpm.configuration.php)
+- [PID 1 and init in containers — tini](https://github.com/krallin/tini)
+- [Docker secrets overview](https://docs.docker.com/engine/swarm/secrets/)
 
-docker compose down
-→ Arrête et supprime les conteneurs, réseaux, volumes liés au projet.
+---
 
-docker compose build
-→ Reconstruit les images définies dans le docker-compose.yml.
+## Docker Command Reference
 
-docker compose ps
-→ Liste les conteneurs gérés par docker compose.
+### Image Management
 
-📌 Résumé rapide
+```bash
+docker pull <image>          # Download an image from Docker Hub
+docker build -t <name> <path> # Build an image from a Dockerfile
+docker images                # List all local images
+docker rmi <image>           # Remove an image
+```
 
-Images = docker pull, docker build, docker images, docker rmi
+### Container Management
 
-Conteneurs = docker run, docker ps, docker stop/start/rm, docker exec
+```bash
+docker run -d -p 8080:80 <image>         # Run detached with port mapping
+docker run -it --rm <image> /bin/sh      # Run interactive with auto-remove
+docker ps                                # List running containers
+docker ps -a                             # List all containers (including stopped)
+docker stop <container>                  # Stop a running container
+docker start <container>                 # Start an existing stopped container
+docker restart <container>               # Restart a container
+docker rm <container>                    # Remove a container (must be stopped, or use -f)
+docker exec -it <container> bash         # Open a shell inside a running container
+docker exec -it <container> ps -ef       # Check processes (useful to verify PID 1)
+```
 
-Nettoyage = docker system prune, docker volume prune
+### Volumes & Networks
 
-Compose = docker compose up/down/build
+```bash
+docker volume ls                  # List volumes
+docker volume rm <volume>         # Remove a volume
+docker network ls                 # List networks
+docker network inspect <network>  # Show network details
+```
 
+### Cleanup
 
+```bash
+docker system prune     # Remove stopped containers, unused networks, build cache
+docker system prune -a  # Also remove unused images (destructive)
+docker volume prune     # Remove unused volumes
+```
 
+### Docker Compose
 
+```bash
+docker compose up -d    # Start all services in background
+docker compose down     # Stop and remove containers, networks, volumes
+docker compose build    # Rebuild images defined in docker-compose.yml
+docker compose ps       # List containers managed by compose
+```
 
+---
 
+## Redis Inspection (Bonus)
 
+Connect to the Redis CLI:
 
-
-🔎 Commandes utiles pour inspecter le cache Redis avec redis-cli
-
-Connecte-toi d’abord à Redis si besoin :
-
+```bash
 redis-cli -h redis -a "your_password"
+```
 
-📋 Lister les clés en cache
-KEYS *
+```bash
+KEYS *              # List all cached keys (avoid in production at scale)
+KEYS wp:*           # List keys with WordPress prefix
+DBSIZE              # Total number of keys in the database
+TYPE <key>          # Show the type of a key's value
 
+GET <key>           # Read a string key
+HGETALL <key>       # Read a hash key
+SMEMBERS <key>      # Read a set key
+LRANGE <key> 0 -1   # Read a list key
 
-Liste toutes les clés stockées (⚠️ à éviter en production si trop de données).
+TTL <key>           # Time to live before expiration (seconds)
+INFO memory         # Global memory usage
+MEMORY USAGE <key>  # Memory used by a specific key (Redis 4.0+)
+INFO stats          # Cache statistics (hits, misses, connections)
+INFO stats | grep keyspace_hits    # Cache hit count
+INFO stats | grep keyspace_misses  # Cache miss count
+```
 
-🔍 Rechercher des clés avec un pattern
-KEYS wp:*
+Inspect WordPress post data in Redis:
 
+```bash
+KEYS *post*        # Search for post-related keys
+KEYS *wp:posts*
+GET wp:post:<id>   # Read a specific post object
+```
 
-Affiche les clés qui commencent par wp:, souvent le préfixe utilisé par WordPress.
+Verify WordPress object cache status via WP-CLI:
 
-🧠 Connaitre le nombre total de clés
-DBSIZE
-
-
-Donne le nombre total de clés présentes dans la base Redis.
-
-🔄 Afficher les types de valeur associée à une clé
-TYPE nom_de_la_clé
-
-
-Exemple :
-
-TYPE wp:cache:key
-
-📦 Lire le contenu d'une clé
-
-Si la clé est une string :
-
-GET nom_de_la_clé
-
-
-Si la clé est un hash :
-
-HGETALL nom_de_la_clé
-
-
-Si la clé est un set :
-
-SMEMBERS nom_de_la_clé
-
-
-Si la clé est une list :
-
-LRANGE nom_de_la_clé 0 -1
-
-⏳ Vérifier le TTL (temps avant expiration) d'une clé
-TTL nom_de_la_clé
-
-🔥 Voir l’espace mémoire utilisé (par clé ou globalement)
-
-Global :
-
-INFO memory
-
-
-Par clé (en Redis 4.0+ uniquement) :
-
-MEMORY USAGE nom_de_la_clé
-
-⚙️ Infos sur les statistiques du cache Redis
-INFO stats
-
-
-Montre les hits/misses, nombre de connexions, etc.
-
-🎯 Vérifier les hits/misses de cache
-INFO stats | grep keyspace_hits
-INFO stats | grep keyspace_misses
-
-🧹 Vérifier si l’object cache de WordPress fonctionne
-
-Dans wp-cli, pour être complet :
-
+```bash
 wp redis status --allow-root
-
-
-
-✅ Étapes pour voir les posts (ou données relatives) dans Redis :
-1. 📡 Connecte-toi à Redis
-redis-cli -h redis -a "your_password"
-
-2. 🔍 Liste les clés en rapport avec les posts
-KEYS *post*
-
-
-Tu peux essayer aussi :
-
-KEYS *wp:posts*
-KEYS *wp_post*
-KEYS *wp:post*:*  # souvent utilisé pour objets sérialisés
-
-ex.:
-KEYS *wp:posts*
-
-3. 📦 Inspecte une clé trouvée
-
-Exemple :
-
-GET wp:post:12345
-
-ex.:
-GET Ipu5BmS2LK^wSV1+]~{L!3,Q(LGKn7P]%G8ER3}>[%0:)fzel@i]m?U9C_e^joNCwp:posts:7
-
-ou
-
-HGETALL wp:post:12345
+```
